@@ -12,6 +12,8 @@ import * as XLSX from 'xlsx';
 import * as FileSaver from 'file-saver';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { NgZone } from '@angular/core';
+import { ProductInTransitComponent } from '../product-in-transit/product-in-transit.component';
+
 
 @Component({
   selector: 'app-financial-reports',
@@ -167,6 +169,13 @@ finalBalance = 0;
   this.selectedLocation = 'NULL';
 }
   
+openPIT() {
+  this.dialog.open(ProductInTransitComponent, {
+    width: '95%',
+    maxWidth: '95vw'
+  });
+}
+
 getLWPS() {
   if (!this.startDate || !this.endDate) {
     alert('Please select start & end date');
@@ -219,6 +228,8 @@ getLWPS() {
       });
     });
 }
+
+
 
 private async fetchChunk(start: string, end: string, location: string, attempt = 1): Promise<any[]> {
   const rows: any[] = [];

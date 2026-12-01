@@ -642,8 +642,8 @@ beforeUnloadHandler = (event: BeforeUnloadEvent) => {
     doc.addFileToVFS('Amiri-Regular-normal.ttf', this.myFont);
     doc.addFont('Amiri-Regular-normal.ttf', 'Amiri-Regular', 'normal');        
     // Manually reverse Arabic for basic rendering
-    const araText = ":تصدر الشيكات بإسم\n شركة سوق بت زون المركزي لغير المواد الغذائية";
-    const engText = "Kindly issue cheques in the name of: \nPetzone Central Market company For Non Food Items W.L.L";
+    const araText = ":تصدر الشيكات بإسم\n شركة بت زون للحيوانات الأليفة";
+    const engText = "Kindly issue cheques in the name of: \nPET ZONE COMPANY FOR PETS";
     const pageWidth = doc.internal.pageSize.getWidth();
     // Calculate X to center
     const centerX = pageWidth / 2;
@@ -918,8 +918,8 @@ beforeUnloadHandler = (event: BeforeUnloadEvent) => {
     doc.addFileToVFS('Amiri-Regular-normal.ttf', this.myFont);
     doc.addFont('Amiri-Regular-normal.ttf', 'Amiri-Regular', 'normal');        
     // Manually reverse Arabic for basic rendering
-    const araText = ":تصدر الشيكات بإسم\n شركة سوق بت زون المركزي لغير المواد الغذائية";
-    const engText = "Kindly issue cheques in the name of: \nPetzone Central Market company For Non Food Items W.L.L";
+    const araText = ":تصدر الشيكات بإسم\n شركة بت زون للحيوانات الأليفة";
+    const engText = "Kindly issue cheques in the name of: \nPET ZONE COMPANY FOR PETS";
     const pageWidth = doc.internal.pageSize.getWidth();
     // Calculate X to center
     const centerX = pageWidth / 2;
@@ -1197,8 +1197,8 @@ beforeUnloadHandler = (event: BeforeUnloadEvent) => {
     doc.addFileToVFS('Amiri-Regular-normal.ttf', this.myFont);
     doc.addFont('Amiri-Regular-normal.ttf', 'Amiri-Regular', 'normal');        
     // Manually reverse Arabic for basic rendering
-    const araText = ":تصدر الشيكات بإسم\n شركة سوق بت زون المركزي لغير المواد الغذائية";
-    const engText = "Kindly issue cheques in the name of: \nPetzone Central Market company For Non Food Items W.L.L";
+    const araText = ":تصدر الشيكات بإسم\n شركة بت زون للحيوانات الأليفة";
+    const engText = "Kindly issue cheques in the name of: \nPET ZONE COMPANY FOR PETS";
     const pageWidth = doc.internal.pageSize.getWidth();
     // Calculate X to center
     const centerX = pageWidth / 2;
@@ -1474,8 +1474,8 @@ beforeUnloadHandler = (event: BeforeUnloadEvent) => {
     doc.addFileToVFS('Amiri-Regular-normal.ttf', this.myFont);
     doc.addFont('Amiri-Regular-normal.ttf', 'Amiri-Regular', 'normal');        
     // Manually reverse Arabic for basic rendering
-    const araText = ":تصدر الشيكات بإسم\n شركة سوق بت زون المركزي لغير المواد الغذائية";
-    const engText = "Kindly issue cheques in the name of: \nPetzone Central Market company For Non Food Items W.L.L";
+    const araText = ":تصدر الشيكات بإسم\n شركة بت زون للحيوانات الأليفة";
+    const engText = "Kindly issue cheques in the name of: \nPET ZONE COMPANY FOR PETS";
     const pageWidth = doc.internal.pageSize.getWidth();
     // Calculate X to center
     const centerX = pageWidth / 2;
@@ -1869,8 +1869,8 @@ this.cpwsoaData = [openingRow, ...filteredPeriodRows]
     doc.addFileToVFS('Amiri-Regular-normal.ttf', this.myFont);
     doc.addFont('Amiri-Regular-normal.ttf', 'Amiri-Regular', 'normal');        
     // Manually reverse Arabic for basic rendering
-    const araText = ":تصدر الشيكات بإسم\n شركة سوق بت زون المركزي لغير المواد الغذائية";
-    const engText = "Kindly issue cheques in the name of: \nPetzone Central Market company For Non Food Items W.L.L";
+    const araText = ":تصدر الشيكات بإسم\n شركة بت زون للحيوانات الأليفة";
+    const engText = "Kindly issue cheques in the name of: \nPET ZONE COMPANY FOR PETS";
     const pageWidth = doc.internal.pageSize.getWidth();
     // Calculate X to center
     const centerX = pageWidth / 2;
@@ -2298,8 +2298,8 @@ this.ppwsoaData = [openingRow, ...filteredPeriodRows];
     doc.addFileToVFS('Amiri-Regular-normal.ttf', this.myFont);
     doc.addFont('Amiri-Regular-normal.ttf', 'Amiri-Regular', 'normal');        
     // Manually reverse Arabic for basic rendering
-    const araText = ":تصدر الشيكات بإسم\n شركة سوق بت زون المركزي لغير المواد الغذائية";
-    const engText = "Kindly issue cheques in the name of: \nPetzone Central Market company For Non Food Items W.L.L";
+    const araText = ":تصدر الشيكات بإسم\n شركة بت زون للحيوانات الأليفة";
+    const engText = "Kindly issue cheques in the name of: \nPET ZONE COMPANY FOR PETS";
     const pageWidth = doc.internal.pageSize.getWidth();
     // Calculate X to center
     const centerX = pageWidth / 2;

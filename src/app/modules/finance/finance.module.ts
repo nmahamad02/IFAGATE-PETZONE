@@ -27,6 +27,7 @@ import { FilterTablePipe } from '../../pipes/filterTable.pipe';
 import { SharedModule } from '../shared/shared.module';
 import { FinancialReportsComponent } from './financial-reports-component/financial-reports/financial-reports.component';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { ProductInTransitComponent } from './financial-reports-component/product-in-transit/product-in-transit.component';
 
 export const financeRoutes = [
   {
@@ -58,6 +59,7 @@ export const financeRoutes = [
     JournalVoucherListComponent,
     JournalVoucherDetailComponent,
     FinancialReportsComponent,
+    ProductInTransitComponent,
   ],
   imports: [
     MatIconModule,
