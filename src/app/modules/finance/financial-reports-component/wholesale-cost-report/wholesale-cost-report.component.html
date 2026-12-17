@@ -1,0 +1,176 @@
+<h3 matDialogTitle><b>Wholesale Revenue vs Cost (Invoice × Item)</b></h3>
+<hr>
+<div mat-dialog-content style="font-size: small">
+
+  <div class="row mb-2">
+    <div class="col-2">
+      <select [(ngModel)]="selectedYear" class="form-control form-control-sm">
+        <option *ngFor="let y of yearList" [ngValue]="y">{{ y }}</option>
+      </select>
+    </div>
+    <div class="col-3">
+      <select [(ngModel)]="selectedMonth" class="form-control form-control-sm">
+        <option *ngFor="let m of monthList" [ngValue]="m.value">{{ m.name }}</option>
+      </select>
+    </div>
+    <div class="col-2">
+      <button class="btn btn-sm btn-primary" (click)="load()">Filter</button>
+    </div>
+    <div class="col-3" *ngIf="loaded">
+      <input type="text" class="form-control form-control-sm" placeholder="Search invoice / customer / product"
+             [(ngModel)]="searchText" (ngModelChange)="applyFilters()">
+    </div>
+    <div class="col-2" *ngIf="loaded">
+      <label class="form-check-label">
+        <input type="checkbox" class="form-check-input" [(ngModel)]="onlyIssues" (ngModelChange)="applyFilters()">
+        Differences only
+      </label>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="getData">
+    <div class="col-4"></div>
+    <div class="col-4"><mat-spinner></mat-spinner></div>
+    <div class="col-4"></div>
+  </div>
+
+  <ng-container *ngIf="loaded && !getData">
+
+    <div class="alert alert-warning py-1" *ngIf="sapError">
+      <small>SAP report cost is not available right now, so that column is blank. ({{ sapError }})</small>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row mb-3 text-center">
+      <div class="col"><div class="card p-2">
+        <small class="text-muted">Invoices / lines</small>
+        <b>{{ totals.invoices | number }} / {{ totals.lines | number }}</b>
+      </div></div>
+      <div class="col"><div class="card p-2">
+        <small class="text-muted">Revenue</small>
+        <b>{{ totals.revenue | number:'1.3-3' }}</b>
+      </div></div>
+      <div class="col" *ngIf="recon.hasSap"><div class="card p-2">
+        <small class="text-muted">SAP Report Cost</small>
+        <b>{{ totals.sapCost | number:'1.3-3' }}</b>
+      </div></div>
+      <div class="col"><div class="card p-2">
+        <small class="text-muted">GL Cost</small>
+        <b>{{ totals.cost | number:'1.3-3' }}</b>
+      </div></div>
+      <div class="col"><div class="card p-2">
+        <small class="text-muted">Difference (GL − SAP)</small>
+        <b>{{ recon.hasSap ? ((totals.cost - totals.sapCost) | number:'1.3-3') : '' }}</b>
+      </div></div>
+      <div class="col"><div class="card p-2">
+        <small class="text-muted">Margin (GL)</small>
+        <b>{{ totals.margin | number:'1.2-2' }}%</b>
+      </div></div>
+    </div>
+
+    <!-- Invoice x item table -->
+    <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+      <table class="table table-sm table-bordered mb-0">
+        <thead class="table-dark" style="position: sticky; top: 0; z-index: 10;">
+          <tr>
+            <th><small>Invoice</small></th>
+            <th><small>Date</small></th>
+            <th><small>Customer</small></th>
+            <th><small>Product</small></th>
+            <th class="text-end"><small>Qty</small></th>
+            <th class="text-end"><small>Revenue</small></th>
+            <th class="text-end"><small>SAP Report Cost</small></th>
+            <th class="text-end"><small>GL Cost</small></th>
+            <th class="text-end"><small>Difference (GL − SAP)</small></th>
+            <th class="text-end"><small>Margin % (GL)</small></th>
+            <th><small>Goods Issue</small></th>
+            <th><small>GL Document</small></th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let g of groups">
+            <tr *ngFor="let l of g.rows">
+              <td><small>{{ l.invoice }}</small></td>
+              <td><small>{{ l.invoiceDate }}</small></td>
+              <td><small>{{ l.customer }}</small></td>
+              <td><small>{{ l.productid }} {{ l.productName }}</small></td>
+              <td class="text-end"><small>{{ l.qty | number:'1.0-0' }}</small></td>
+              <td class="text-end"><small>{{ l.revenue | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ l.sap_cost === null ? '' : (l.sap_cost | number:'1.3-3') }}</small></td>
+              <td class="text-end"><small>{{ l.gl_cost | number:'1.3-3' }}</small></td>
+              <td class="text-end" [class.text-danger]="l.sap_cost !== null && (l.gl_cost - l.sap_cost) > 0.005"><small>{{ l.sap_cost === null ? '' : ((l.gl_cost - l.sap_cost) | number:'1.3-3') }}</small></td>
+              <td class="text-end"><small>{{ l.revenue ? ((l.difference / l.revenue) * 100 | number:'1.1-1') : '' }}</small></td>
+              <td [class.table-warning]="isOtherMonth(l)"><small>{{ l.goods_issue_date }}</small></td>
+              <td><small>{{ l.gl_docs }}</small></td>
+            </tr>
+            <tr class="fw-bold bg-light">
+              <td colspan="5" class="text-end"><small>Invoice {{ g.invoice }} subtotal</small></td>
+              <td class="text-end"><small>{{ g.revenue | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ recon.hasSap ? (g.sapCost | number:'1.3-3') : '' }}</small></td>
+              <td class="text-end"><small>{{ g.cost | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ recon.hasSap ? ((g.cost - g.sapCost) | number:'1.3-3') : '' }}</small></td>
+              <td class="text-end"><small>{{ g.margin | number:'1.1-1' }}</small></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </ng-container>
+          <tr *ngIf="groups.length === 0"><td colspan="12" class="text-center">No data</td></tr>
+        </tbody>
+        <tfoot class="table-secondary fw-bold" *ngIf="groups.length > 0">
+          <tr>
+            <td colspan="5" class="text-end"><small>Total</small></td>
+            <td class="text-end"><small>{{ totals.revenue | number:'1.3-3' }}</small></td>
+            <td class="text-end"><small>{{ recon.hasSap ? (totals.sapCost | number:'1.3-3') : '' }}</small></td>
+            <td class="text-end"><small>{{ totals.cost | number:'1.3-3' }}</small></td>
+            <td class="text-end"><small>{{ recon.hasSap ? ((totals.cost - totals.sapCost) | number:'1.3-3') : '' }}</small></td>
+            <td class="text-end"><small>{{ totals.margin | number:'1.1-1' }}</small></td>
+            <td></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Reconciliation: headers across the top, values below -->
+    <h6 class="mt-3 mb-1">Reconciliation to GL Transaction Listing (GL 40141)</h6>
+    <table class="table table-sm table-bordered text-center" style="width: 100%; table-layout: fixed;">
+      <thead class="table-dark">
+        <tr>
+          <th *ngIf="recon.hasSap"><small>Cost per SAP report</small></th>
+          <th *ngIf="recon.hasSap"><small>Posted cost higher / (lower) than SAP report</small></th>
+          <th><small>Cost on invoice lines (this report)</small></th>
+          <th><small>Cost issued, not invoiced (incl. returns)</small></th>
+          <th><small>Issued in another month</small></th>
+          <th><small>Posted cost in transaction tables</small></th>
+          <th><small>Entries only in GL Transaction Listing</small></th>
+          <th><small>GL Transaction Listing total (GL 40141)</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td *ngIf="recon.hasSap"><small>{{ recon.sapTotal | number:'1.3-3' }}</small></td>
+          <td *ngIf="recon.hasSap"><small>{{ recon.sapVsLines | number:'1.3-3' }}</small></td>
+          <td><small>{{ recon.linesCost | number:'1.3-3' }}</small></td>
+          <td><small>{{ recon.uninvoiced | number:'1.3-3' }}</small></td>
+          <td><small>{{ recon.tieDiff | number:'1.3-3' }}</small></td>
+          <td class="fw-bold"><small>{{ recon.tranCost | number:'1.3-3' }}</small></td>
+          <td><small>{{ recon.glOnly | number:'1.3-3' }}</small></td>
+          <td class="fw-bold table-secondary"><small>{{ recon.glCost | number:'1.3-3' }}</small></td>
+        </tr>
+      </tbody>
+    </table>
+    <small class="text-muted">Yellow goods-issue dates fall outside the selected month. Red differences are lines where GL cost is higher than the SAP report. Search and filters change the invoice rows and totals, not the reconciliation.</small>
+
+  </ng-container>
+</div>
+<hr>
+<div class="row container-fluid">
+  <div class="col-8"></div>
+  <div class="col-4">
+    <button mat-raised-button class="bg-warning text-black btn btn-block" style="float: right"
+            [disabled]="!loaded" (click)="exportExcel()">
+      Export to Excel
+    </button>
+  </div>
+</div>
+<br>

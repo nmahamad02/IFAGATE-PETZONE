@@ -28,6 +28,7 @@ import { SharedModule } from '../shared/shared.module';
 import { FinancialReportsComponent } from './financial-reports-component/financial-reports/financial-reports.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ProductInTransitComponent } from './financial-reports-component/product-in-transit/product-in-transit.component';
+import { WholesaleCostReportComponent } from './financial-reports-component/wholesale-cost-report/wholesale-cost-report.component';
 
 export const financeRoutes = [
   {
@@ -60,6 +61,7 @@ export const financeRoutes = [
     JournalVoucherDetailComponent,
     FinancialReportsComponent,
     ProductInTransitComponent,
+    WholesaleCostReportComponent,
   ],
   imports: [
     MatIconModule,

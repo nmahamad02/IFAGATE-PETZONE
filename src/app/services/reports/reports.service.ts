@@ -294,6 +294,10 @@ getProductInTransit(year: number, category: string) {
   return this.http.get(this.url + '/report/get-product-in-transit/' + year + '/' + category);
 }
 
+getWholesaleCostReport(year: number, month: number) {
+  return this.http.get(this.url + '/report/get-wholesale-cost-report/' + year + '/' + month);
+}
+
 getSupplierAPSOA(custcode: string, compcode: string, fromdate: string, todate: string) {
   return this.http.get(this.url + '/report/coa-get-supplier-AP-soa/' + custcode + '/' + compcode + '/' + fromdate + '/' + todate);
 }

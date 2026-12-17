@@ -13,7 +13,7 @@ import * as FileSaver from 'file-saver';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { NgZone } from '@angular/core';
 import { ProductInTransitComponent } from '../product-in-transit/product-in-transit.component';
-
+import { WholesaleCostReportComponent } from '../wholesale-cost-report/wholesale-cost-report.component';
 
 @Component({
   selector: 'app-financial-reports',
@@ -171,6 +171,13 @@ finalBalance = 0;
   
 openPIT() {
   this.dialog.open(ProductInTransitComponent, {
+    width: '95%',
+    maxWidth: '95vw'
+  });
+}
+
+openWCR() {
+  this.dialog.open(WholesaleCostReportComponent, {
     width: '95%',
     maxWidth: '95vw'
   });
