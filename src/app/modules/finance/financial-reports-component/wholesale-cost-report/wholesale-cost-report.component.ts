@@ -35,7 +35,7 @@ export class WholesaleCostReportComponent {
   getData = false;
   loaded = false;
   searchText = '';
-  onlyIssues = false;          // negative difference, or revenue with no cost
+  onlyIssues = false;          // only invoices where GL and SAP disagree, or revenue with no cost
 
   allLines: WcrLine[] = [];
   groups: WcrGroup[] = [];
@@ -131,7 +131,9 @@ export class WholesaleCostReportComponent {
     });
 
     if (this.onlyIssues) {
-      groups = groups.filter(g => g.difference < 0 || g.rows.some(r => r.revenue !== 0 && r.gl_cost === 0));
+      groups = groups.filter(g =>
+        Math.abs(g.cost - g.sapCost) > 0.005 ||
+        g.rows.some(r => r.revenue !== 0 && r.gl_cost === 0));
     }
     this.groups = groups.sort((a, b) => a.invoice.localeCompare(b.invoice, undefined, { numeric: true }));
 
@@ -162,7 +164,7 @@ export class WholesaleCostReportComponent {
 
     const detail = [
       ['Invoice', 'Invoice Date', 'Customer', 'Sales Order', 'Product ID', 'Product Name', 'Qty',
-       'Revenue', 'SAP Report Cost', 'GL Cost', 'GL - SAP', 'Difference', 'Margin %',
+       'Revenue', 'SAP Report Cost', 'GL Cost', 'Difference (GL - SAP)', 'Margin % (GL)',
        'Goods Issue Date', 'GL Document'],
       ...this.groups.flatMap(g => g.rows.map(l => [
         l.invoice, l.invoiceDate || '', l.customer, l.so, l.productid, l.productName || '', l.qty,
@@ -170,7 +172,6 @@ export class WholesaleCostReportComponent {
         l.sap_cost === null ? '' : this.round(l.sap_cost),
         this.round(l.gl_cost),
         l.sap_cost === null ? '' : this.round(l.gl_cost - l.sap_cost),
-        this.round(l.difference),
         l.revenue === 0 ? '' : this.round((l.difference / l.revenue) * 100),
         l.goods_issue_date || '', l.gl_docs
       ]))
@@ -178,12 +179,13 @@ export class WholesaleCostReportComponent {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detail), 'Invoice x Item');
 
     const inv = [
-      ['Invoice', 'Invoice Date', 'Customer', 'Lines', 'Revenue', 'SAP Report Cost', 'GL Cost', 'Difference', 'Margin %'],
+      ['Invoice', 'Invoice Date', 'Customer', 'Lines', 'Revenue', 'SAP Report Cost', 'GL Cost',
+       'Difference (GL - SAP)', 'Margin % (GL)'],
       ...this.groups.map(g => [g.invoice, g.invoiceDate || '', g.customer, g.rows.length,
         this.round(g.revenue), this.round(g.sapCost), this.round(g.cost),
-        this.round(g.difference), this.round(g.margin)]),
+        this.round(g.cost - g.sapCost), this.round(g.margin)]),
       [], ['Total', '', '', this.totals.lines, this.round(this.totals.revenue), this.round(this.totals.sapCost),
-        this.round(this.totals.cost), this.round(this.totals.difference), this.round(this.totals.margin)]
+        this.round(this.totals.cost), this.round(this.totals.cost - this.totals.sapCost), this.round(this.totals.margin)]
     ];
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(inv), 'Invoice Summary');
 
