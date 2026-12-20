@@ -17,7 +17,7 @@
       <button class="btn btn-sm btn-primary" (click)="load()">Filter</button>
     </div>
     <div class="col-3" *ngIf="loaded">
-      <input type="text" class="form-control form-control-sm" placeholder="Search invoice / customer / product"
+      <input type="text" class="form-control form-control-sm" placeholder="Search invoice / customer / product / brand / supplier"
              [(ngModel)]="searchText" (ngModelChange)="applyFilters()">
     </div>
     <div class="col-2" *ngIf="loaded">
@@ -39,6 +39,9 @@
     <div class="alert alert-warning py-1" *ngIf="sapError">
       <small>SAP report cost is not available right now, so that column is blank. ({{ sapError }})</small>
     </div>
+    <div class="alert alert-warning py-1" *ngIf="priceError">
+      <small>SAP discounts are not available right now, so Gross Sales equals Net Sales and Discount is zero. ({{ priceError }})</small>
+    </div>
 
     <!-- KPIs -->
     <div class="row mb-3 text-center">
@@ -47,15 +50,15 @@
         <b>{{ totals.invoices | number }} / {{ totals.lines | number }}</b>
       </div></div>
       <div class="col"><div class="card p-2">
-        <small class="text-muted">Revenue</small>
-        <b>{{ totals.revenue | number:'1.3-3' }}</b>
+        <small class="text-muted">Net Sales</small>
+        <b>{{ totals.net | number:'1.3-3' }}</b>
       </div></div>
       <div class="col" *ngIf="recon.hasSap"><div class="card p-2">
         <small class="text-muted">SAP Report Cost</small>
         <b>{{ totals.sapCost | number:'1.3-3' }}</b>
       </div></div>
       <div class="col"><div class="card p-2">
-        <small class="text-muted">GL Cost</small>
+        <small class="text-muted">Net Cost (GL)</small>
         <b>{{ totals.cost | number:'1.3-3' }}</b>
       </div></div>
       <div class="col"><div class="card p-2">
@@ -63,26 +66,36 @@
         <b>{{ recon.hasSap ? ((totals.cost - totals.sapCost) | number:'1.3-3') : '' }}</b>
       </div></div>
       <div class="col"><div class="card p-2">
-        <small class="text-muted">Margin (GL)</small>
-        <b>{{ totals.margin | number:'1.2-2' }}%</b>
+        <small class="text-muted">Net Margin %</small>
+        <b>{{ totals.marginPct | number:'1.2-2' }}%</b>
       </div></div>
     </div>
 
     <!-- Invoice x item table -->
-    <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+    <div class="table-responsive" style="max-height: 420px; overflow: auto;">
       <table class="table table-sm table-bordered mb-0">
         <thead class="table-dark" style="position: sticky; top: 0; z-index: 10;">
           <tr>
             <th><small>Invoice</small></th>
             <th><small>Date</small></th>
+            <th><small>Month</small></th>
+            <th><small>Sales Channel</small></th>
+            <th><small>Customer ID</small></th>
             <th><small>Customer</small></th>
             <th><small>Product</small></th>
-            <th class="text-end"><small>Qty</small></th>
-            <th class="text-end"><small>Revenue</small></th>
+            <th><small>Brand</small></th>
+            <th><small>Supplier</small></th>
+            <th class="text-end"><small>Qty Sold</small></th>
+            <th class="text-end"><small>Unit Price (SRP)</small></th>
+            <th class="text-end"><small>Gross Sales</small></th>
+            <th class="text-end"><small>Discount</small></th>
+            <th class="text-end"><small>Net Sales</small></th>
+            <th class="text-end"><small>Unit Cost (GL)</small></th>
+            <th class="text-end"><small>Net Cost (GL)</small></th>
+            <th class="text-end"><small>Net Margin</small></th>
+            <th class="text-end"><small>Net Mar %</small></th>
             <th class="text-end"><small>SAP Report Cost</small></th>
-            <th class="text-end"><small>GL Cost</small></th>
             <th class="text-end"><small>Difference (GL − SAP)</small></th>
-            <th class="text-end"><small>Margin % (GL)</small></th>
             <th><small>Goods Issue</small></th>
             <th><small>GL Document</small></th>
           </tr>
@@ -92,44 +105,70 @@
             <tr *ngFor="let l of g.rows">
               <td><small>{{ l.invoice }}</small></td>
               <td><small>{{ l.invoiceDate }}</small></td>
+              <td><small>{{ l.month }}</small></td>
+              <td><small>{{ l.channel }}</small></td>
+              <td><small>{{ l.customerId }}</small></td>
               <td><small>{{ l.customer }}</small></td>
               <td><small>{{ l.productid }} {{ l.productName }}</small></td>
+              <td><small>{{ l.brand }}</small></td>
+              <td><small>{{ l.supplier }}</small></td>
               <td class="text-end"><small>{{ l.qty | number:'1.0-0' }}</small></td>
-              <td class="text-end"><small>{{ l.revenue | number:'1.3-3' }}</small></td>
-              <td class="text-end"><small>{{ l.sap_cost === null ? '' : (l.sap_cost | number:'1.3-3') }}</small></td>
-              <td class="text-end"><small>{{ l.gl_cost | number:'1.3-3' }}</small></td>
-              <td class="text-end" [class.text-danger]="l.sap_cost !== null && (l.gl_cost - l.sap_cost) > 0.005"><small>{{ l.sap_cost === null ? '' : ((l.gl_cost - l.sap_cost) | number:'1.3-3') }}</small></td>
-              <td class="text-end"><small>{{ l.revenue ? ((l.difference / l.revenue) * 100 | number:'1.1-1') : '' }}</small></td>
-              <td [class.table-warning]="isOtherMonth(l)"><small>{{ l.goods_issue_date }}</small></td>
-              <td><small>{{ l.gl_docs }}</small></td>
+              <td class="text-end"><small>{{ l.srp | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ l.gross | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ l.discount | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ l.net | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ l.unitCost | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ l.cost | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ l.margin | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ l.marginPct === null ? '' : (l.marginPct | number:'1.1-1') }}</small></td>
+              <td class="text-end"><small>{{ l.sapCost === null ? '' : (l.sapCost | number:'1.3-3') }}</small></td>
+              <td class="text-end" [class.text-danger]="l.sapCost !== null && (l.cost - l.sapCost) > 0.005"><small>{{ l.sapCost === null ? '' : ((l.cost - l.sapCost) | number:'1.3-3') }}</small></td>
+              <td [class.table-warning]="isOtherMonth(l)"><small>{{ l.goodsIssueDate }}</small></td>
+              <td><small>{{ l.glDocs }}</small></td>
             </tr>
             <tr class="fw-bold bg-light">
-              <td colspan="5" class="text-end"><small>Invoice {{ g.invoice }} subtotal</small></td>
-              <td class="text-end"><small>{{ g.revenue | number:'1.3-3' }}</small></td>
-              <td class="text-end"><small>{{ recon.hasSap ? (g.sapCost | number:'1.3-3') : '' }}</small></td>
+              <td colspan="9" class="text-end"><small>Invoice {{ g.invoice }} subtotal</small></td>
+              <td class="text-end"><small>{{ g.qty | number:'1.0-0' }}</small></td>
+              <td></td>
+              <td class="text-end"><small>{{ g.gross | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ g.discount | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ g.net | number:'1.3-3' }}</small></td>
+              <td></td>
               <td class="text-end"><small>{{ g.cost | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ g.margin | number:'1.3-3' }}</small></td>
+              <td class="text-end"><small>{{ g.marginPct === null ? '' : (g.marginPct | number:'1.1-1') }}</small></td>
+              <td class="text-end"><small>{{ recon.hasSap ? (g.sapCost | number:'1.3-3') : '' }}</small></td>
               <td class="text-end"><small>{{ recon.hasSap ? ((g.cost - g.sapCost) | number:'1.3-3') : '' }}</small></td>
-              <td class="text-end"><small>{{ g.margin | number:'1.1-1' }}</small></td>
               <td></td>
               <td></td>
             </tr>
           </ng-container>
-          <tr *ngIf="groups.length === 0"><td colspan="12" class="text-center">No data</td></tr>
+          <tr *ngIf="groups.length === 0"><td colspan="22" class="text-center">No data</td></tr>
         </tbody>
         <tfoot class="table-secondary fw-bold" *ngIf="groups.length > 0">
           <tr>
-            <td colspan="5" class="text-end"><small>Total</small></td>
-            <td class="text-end"><small>{{ totals.revenue | number:'1.3-3' }}</small></td>
-            <td class="text-end"><small>{{ recon.hasSap ? (totals.sapCost | number:'1.3-3') : '' }}</small></td>
+            <td colspan="9" class="text-end"><small>Total</small></td>
+            <td class="text-end"><small>{{ totals.qty | number:'1.0-0' }}</small></td>
+            <td></td>
+            <td class="text-end"><small>{{ totals.gross | number:'1.3-3' }}</small></td>
+            <td class="text-end"><small>{{ totals.discount | number:'1.3-3' }}</small></td>
+            <td class="text-end"><small>{{ totals.net | number:'1.3-3' }}</small></td>
+            <td></td>
             <td class="text-end"><small>{{ totals.cost | number:'1.3-3' }}</small></td>
+            <td class="text-end"><small>{{ totals.margin | number:'1.3-3' }}</small></td>
+            <td class="text-end"><small>{{ totals.marginPct | number:'1.1-1' }}</small></td>
+            <td class="text-end"><small>{{ recon.hasSap ? (totals.sapCost | number:'1.3-3') : '' }}</small></td>
             <td class="text-end"><small>{{ recon.hasSap ? ((totals.cost - totals.sapCost) | number:'1.3-3') : '' }}</small></td>
-            <td class="text-end"><small>{{ totals.margin | number:'1.1-1' }}</small></td>
             <td></td>
             <td></td>
           </tr>
         </tfoot>
       </table>
     </div>
+    <!-- <small class="text-muted">
+      Unit Price (SRP) is the price before discount: the invoiced price plus any Item or Header discount recorded in SAP. Where SAP records no discount, Gross Sales equals Net Sales.
+      Net Cost is the cost posted at goods issue (GL 40141). Yellow goods-issue dates fall outside the selected month; red differences are lines where GL cost is higher than the SAP report.
+    </small> -->
 
     <!-- Reconciliation: headers across the top, values below -->
     <h6 class="mt-3 mb-1">Reconciliation to GL Transaction Listing (GL 40141)</h6>
@@ -159,7 +198,42 @@
         </tr>
       </tbody>
     </table>
-    <small class="text-muted">Yellow goods-issue dates fall outside the selected month. Red differences are lines where GL cost is higher than the SAP report. Search and filters change the invoice rows and totals, not the reconciliation.</small>
+
+    <!-- GL documents behind "Entries only in GL Transaction Listing" -->
+    <ng-container *ngIf="glOnly.length > 0">
+      <h6 class="mt-3 mb-1">GL entries on 40141 without an invoice line ({{ glOnly.length }} documents)</h6>
+      <div class="table-responsive" style="max-height: 260px; overflow-y: auto;">
+        <table class="table table-sm table-bordered mb-0" style="width: 100%;">
+          <thead class="table-dark" style="position: sticky; top: 0;">
+            <tr>
+              <th><small>Date</small></th>
+              <th><small>GL Document</small></th>
+              <th><small>Journal Entry</small></th>
+              <th><small>Reference</small></th>
+              <th class="text-end"><small>GL Lines</small></th>
+              <th class="text-end"><small>Amount</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of glOnly">
+              <td><small>{{ d.doc_date }}</small></td>
+              <td><small>{{ d.docid }}</small></td>
+              <td><small>{{ d.journalentry }}</small></td>
+              <td><small>{{ d.journalref }}</small></td>
+              <td class="text-end"><small>{{ d.gl_lines | number:'1.0-0' }}</small></td>
+              <td class="text-end"><small>{{ d.amount | number:'1.3-3' }}</small></td>
+            </tr>
+          </tbody>
+          <tfoot class="table-secondary fw-bold">
+            <tr>
+              <td colspan="5" class="text-end"><small>Total (= entries only in GL Transaction Listing)</small></td>
+              <td class="text-end"><small>{{ glOnlyTotal | number:'1.3-3' }}</small></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </ng-container>
+    <small class="text-muted">Search and filters change the invoice rows and totals, not the reconciliation.</small>
 
   </ng-container>
 </div>
